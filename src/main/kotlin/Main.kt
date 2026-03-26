@@ -30,25 +30,21 @@ lateinit var state: WindowState
 fun App() {
     // 'text' adlı bir state oluşturur, başlangıç değeri "Hello, World!"; remember ile Composable ömrü boyunca korunur.
     var text by remember { mutableStateOf("Hello, World!") }
-    var subtotal by remember { mutableStateOf(0.0f)}
-    val customerOrderList = remember { mutableStateMapOf<Product, Int>()}
+    val customerOrderList = remember { mutableStateOf(CustomerOrders())}
 
     MaterialTheme {
         Column {
-            ProductsGrid(Product.values().toList(), { prod ->
+            ProductsGrid(Product.values().toList()) { prod ->
                 text = "You chose ${prod.title}"
-                subtotal += prod.price
-                customerOrderList.apply {
-                    this[prod] = (this[prod] ?: 0) + 1
-                }
-            })
-            TotalBar(subtotal)
+                customerOrderList.value.plus(prod)
+            }
+            TotalBar(customerOrderList.value.getTotal())
             Button(onClick = {
                 text = "Hello, Desktop!"
             }) {
                 Text(text)
             }
-            OrderList(customerOrderList)
+            OrderList(customerOrderList.value)
         }
     }
 }
